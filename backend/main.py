@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from .core import ROOT, clean, make_raw, train
+from fastapi.middleware.cors import CORSMiddleware
 
 S: dict[str, Any] = {}
 
@@ -74,3 +75,15 @@ def preview(): return FileResponse(ROOT / "assets/preview.png")
 app.mount("/gallery", StaticFiles(directory=ROOT / "gallery"), name="gallery")
 if (ROOT / "frontend/dist").exists():
     app.mount("/", StaticFiles(directory=ROOT / "frontend/dist", html=True), name="web")
+
+    
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://bhavkavach-gamma.vercel.app",
+        "http://localhost:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
